@@ -7,6 +7,7 @@ from contextlib import contextmanager
 
 import psycopg
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app import accounts, db, settings, store
@@ -159,6 +160,17 @@ def test_the_interface_can_be_left_to_another_address(client, monkeypatch, tmp_p
     assert person.get("/").status_code == status
     assert person.get("/api/health").json() == {"status": "ok"}
     assert person.post("/api/auth/login", json=LOGIN).status_code == 200
+
+
+@pytest.mark.parametrize(("address", "status"), [("/train", 200), ("/corrections/abc123", 200), ("/chunk-old.js", 404), ("/api", 404), ("/api/unknown", 404)])
+def test_the_addresses_of_the_interface_show_the_start_page(tmp_path, address, status):
+    from app.server import Interface
+    (tmp_path / "index.html").write_text("the interface")
+    site = FastAPI()
+    site.mount("/", Interface(directory=tmp_path, html=True))
+    answer = TestClient(site).get(address)
+    assert answer.status_code == status
+    assert (answer.text == "the interface") == (status == 200)
 
 
 # --- Trainings whose connection is cut

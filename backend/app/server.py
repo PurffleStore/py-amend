@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, FastAPI, File, Form, Header, HTTPExcepti
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -587,12 +588,26 @@ def withdraw_model(user_id: str, model_id: str, caller: dict = Depends(auth.sign
     return {"withdrawn": True}
 
 
+class Interface(StaticFiles):
+    """The built interface. Its own addresses, such as /train, are not files: the start page answers them."""
+
+    async def get_response(self, path, scope):
+        try:
+            return await super().get_response(path, scope)
+        except StarletteHTTPException as error:
+            address = scope["path"]
+            is_page = not Path(address).suffix and address != "/api" and not address.startswith("/api/")
+            if error.status_code != 404 or not is_page:
+                raise
+            return await super().get_response("index.html", scope)
+
+
 app.include_router(auth.router)
 app.include_router(api)
 app.include_router(admin)
 if not settings.is_interface_served():
     log.info("SERVE_INTERFACE is false, so only the API is served.")
 elif WEB.is_dir():
-    app.mount("/", StaticFiles(directory=WEB, html=True), name="web")
+    app.mount("/", Interface(directory=WEB, html=True), name="web")
 else:
     log.warning("The interface is not built, so only the API is served. Build it with “npm run build” in the folder frontend.")

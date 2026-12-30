@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, catchError, map, of, tap } from 'rxjs';
 
@@ -8,6 +9,7 @@ import { Session } from './models';
 @Injectable({ providedIn: 'root' })
 export class SessionStore {
   private readonly api = inject(ApiService);
+  private readonly addresses = inject(Location);
   private loaded = false;
 
   readonly session = signal<Session | null>(null);
@@ -44,7 +46,6 @@ export class SessionStore {
 
   /** Leaves with a full page load, so nothing of this account stays in memory. */
   leave(path = '/login'): void {
-    location.hash = path;
-    location.reload();
+    window.location.assign(this.addresses.prepareExternalUrl(path));
   }
 }

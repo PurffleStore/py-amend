@@ -90,7 +90,7 @@ def test_manual_tools(client):
 
 def test_bad_input(client):
     assert client.post("/api/documents", files={"file": ("x.pdf", b"not a pdf", "application/pdf")}).status_code == 422
-    assert client.get("/api/models/../../x").status_code == 404
+    assert client.get("/api/models/..%2F..%2Fx").status_code == 404          # encoded: the client itself would shorten "../"
     assert client.get("/api/models/" + "0" * 32).status_code == 404
     doc = client.post("/api/documents", files={"file": pdf("03_new_water_cycle.pdf")}).json()["id"]
     assert client.post(f"/api/documents/{doc}/edit", json={"element": 2, "changes": {"color": "red; x"}}).status_code == 422

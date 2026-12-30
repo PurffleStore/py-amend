@@ -91,7 +91,7 @@
                   "input": "hostinger"
                 },
                 {
-                  "glob": ".htaccess",
+                  "glob": "{.htaccess,api.php}",
                   "input": "hostinger"
                 }
               ]

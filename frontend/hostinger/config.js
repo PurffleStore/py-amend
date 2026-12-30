@@ -1,3 +1,3 @@
-// Where the backend is, for the interface at Hostinger. Complete address, without /api and without a slash at the end.
-// This file can also be edited at Hostinger after uploading; nothing has to be built again.
-window.APP_CONFIG = { apiUrl: 'https://py-amend-production.up.railway.app' };
+// Where the interface at Hostinger finds the backend: this folder. api.php passes /py-amend/api on to Railway, whose address is in that file.
+// The browser then needs only pykara.ai. Do not put the Railway address here: some browsers and extensions block requests to another website.
+window.APP_CONFIG = { apiUrl: '/py-amend', isRelayed: true };

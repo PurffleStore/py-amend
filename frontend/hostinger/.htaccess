@@ -4,6 +4,9 @@ RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !=https
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+# The API: api.php passes it on to the backend, so that the browser needs only this address.
+RewriteRule ^api/ api.php [L]
+
 # Addresses of the interface, such as /train, are not files: the start page answers them. A missing file stays a 404.
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d

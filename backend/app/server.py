@@ -590,7 +590,9 @@ def withdraw_model(user_id: str, model_id: str, caller: dict = Depends(auth.sign
 app.include_router(auth.router)
 app.include_router(api)
 app.include_router(admin)
-if WEB.is_dir():
+if not settings.is_interface_served():
+    log.info("SERVE_INTERFACE is false, so only the API is served.")
+elif WEB.is_dir():
     app.mount("/", StaticFiles(directory=WEB, html=True), name="web")
 else:
     log.warning("The interface is not built, so only the API is served. Build it with “npm run build” in the folder frontend.")

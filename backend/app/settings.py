@@ -54,6 +54,11 @@ def is_sign_up_public() -> bool:
     return _setting("ALLOW_PUBLIC_SIGNUP", "false").lower() == "true"
 
 
+def is_interface_served() -> bool:
+    """false when the interface is only used at another address, for example at Hostinger; then this address has the API alone."""
+    return _setting("SERVE_INTERFACE", "true").lower() != "false"
+
+
 def check() -> None:
     """Refuses to start where everything would be lost with the next deployment, instead of losing it."""
     frontend_origins(), cookie_same_site()

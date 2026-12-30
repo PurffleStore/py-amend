@@ -60,6 +60,7 @@
               "sourceMap": true
             },
             "hostinger": {
+              "baseHref": "/py-amend/",
               "budgets": [
                 {
                   "type": "initial",

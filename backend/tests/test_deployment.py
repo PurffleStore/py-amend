@@ -143,6 +143,24 @@ def test_refusals_and_failures_can_be_read_there(with_frontend, monkeypatch):
     assert answer.status_code == 500 and answer.headers["access-control-allow-origin"] == SITE
 
 
+# --- Whether this address shows the interface
+
+@pytest.mark.parametrize(("value", "status"), [("", 200), ("true", 200), ("false", 404), (" FALSE ", 404)])
+def test_the_interface_can_be_left_to_another_address(client, monkeypatch, tmp_path, value, status):  # noqa: F811
+    from app import server
+    (tmp_path / "web").mkdir()
+    (tmp_path / "web" / "index.html").write_text("the interface")
+    monkeypatch.setattr(server, "__file__", str(tmp_path / "app" / "server.py"))          # its folder "web" is beside "app"
+    source = server.__spec__.loader.get_code("app.server")
+    monkeypatch.setenv("SERVE_INTERFACE", value)
+    started = {"__name__": "app.server_again", "__file__": server.__file__}
+    exec(source, started)
+    person = elsewhere(started["app"])
+    assert person.get("/").status_code == status
+    assert person.get("/api/health").json() == {"status": "ok"}
+    assert person.post("/api/auth/login", json=LOGIN).status_code == 200
+
+
 # --- Trainings whose connection is cut
 
 def sample_form(name="Lesson"):

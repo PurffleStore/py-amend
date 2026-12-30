@@ -98,6 +98,8 @@ There is no `railway.json`: Railway stops reading that file on 1 January 2027 an
 4. hPanel → **File Manager** → the folder of `app.example.com` (`public_html`): upload the **contents** of `frontend/dist/hostinger`, with the hidden file `.htaccess`.
 5. Switch on SSL for `app.example.com`. Without https nobody can sign in.
 
+**The current set-up: `https://pykara.ai/py-amend/`.** The Hostinger build is made for the folder `/py-amend/` (`baseHref` in `frontend/angular.json`) and calls the address in `frontend/hostinger/config.js`. Upload the contents of `frontend/dist/hostinger` to `public_html/py-amend`. Never upload `backend/web`: that is the interface for Railway, and its `config.js` has no backend address. While the backend is at `….up.railway.app`, Railway needs `FRONTEND_ORIGINS=https://pykara.ai,https://www.pykara.ai` (without `/py-amend`) and `COOKIE_SAMESITE=none`. `SERVE_INTERFACE=false` keeps the Railway address from showing the interface too; the API goes on working.
+
 The address can also be changed later in `config.js` at Hostinger, without building. When the interface has to be on another domain than the backend, set `COOKIE_SAMESITE=none`; Safari and others may still refuse to sign in.
 
 ## Another company name

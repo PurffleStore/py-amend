@@ -1,0 +1,115 @@
+$loop: 13s;
+
+:host { display: block; }
+.hero { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); align-items: center; gap: clamp(20px, 3vw, 56px);
+        min-height: min(760px, calc(100vh - 68px)); padding: 40px clamp(18px, 5vw, 72px) 56px;
+        background: var(--ink-800); }
+/* Slow light behind everything */
+.sky { position: absolute; inset: 0; z-index: -1; mask-image: linear-gradient(#000 60%, transparent); }
+.sky i { position: absolute; width: 52vw; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, var(--teal-600), transparent 66%); opacity: 0.6; animation: wander 24s ease-in-out infinite alternate; }
+.sky i:nth-child(1) { right: -8vw; top: -16vw; }
+.sky i:nth-child(2) { left: -22vw; bottom: -30vw; opacity: 0.35; animation-delay: -12s; }
+
+.copy { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; max-width: 620px; }
+.copy > * { animation: rise 0.6s var(--ease) backwards; }
+.copy > :nth-child(2) { animation-delay: 60ms; } .copy > :nth-child(3) { animation-delay: 120ms; } .copy > :nth-child(4) { animation-delay: 180ms; } .copy > :nth-child(5) { animation-delay: 240ms; }
+.kicker { color: var(--primary); font-size: var(--text-md); font-weight: 700; }
+h1 { font-size: clamp(38px, 4.7vw, 66px); line-height: 1.06; letter-spacing: -0.035em; }
+.mark { display: block; color: var(--primary); }
+.lead { max-width: 48ch; margin: 0; color: var(--text); font-size: var(--text-lg); line-height: 1.55; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: 6px; }
+.actions .btn { min-height: 52px; padding-inline: 26px; }
+.local { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--muted); font-size: var(--text-md); font-weight: 600; }
+.local app-icon { color: var(--primary); }
+
+.show { position: relative; }
+.scene { display: block; width: 100%; max-height: calc(100vh - 150px); overflow: visible; animation: rise 1s var(--ease) 150ms backwards; }
+.round { position: absolute; right: 0; bottom: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); cursor: pointer; transition: transform var(--med) var(--ease); }
+.round:hover { transform: scale(1.08); }
+.round:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.round svg { fill: currentColor; }
+
+/* ---------- Drawing: without motion it shows the finished state ---------- */
+.teal-200 { stop-color: var(--teal-200); } .teal-400 { stop-color: var(--teal-400); } .teal-600 { stop-color: var(--teal-600); } .slate-200 { stop-color: var(--slate-200); } .slate-500 { stop-color: var(--slate-500); }
+.sun { fill: var(--gold); } .hills { fill: var(--teal-800); }
+.known { fill: var(--ink-900); } .known-text { stroke: var(--white); } .known-link { stroke: var(--teal-300); } .known-box { fill: var(--gold); }
+.seal { fill: var(--primary); stroke: var(--white); stroke-width: 3; }
+.disc { fill: var(--on-ink-fill); }
+.rings { transform-origin: 360px 278px; animation: turn 48s linear infinite; }
+.rings circle:first-child { fill: none; stroke: var(--teal-300); stroke-opacity: 0.6; stroke-width: 1.5; stroke-dasharray: 2 9; stroke-linecap: round; }
+.moon { fill: var(--gold); } .moon.two { fill: var(--teal-300); }
+.sheet { fill: var(--white); } .shade { fill: var(--ink-900); opacity: 0.4; }
+.title, .sub, .line, .caret, .tick, .way, .link { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.title { stroke: var(--ink-900); stroke-width: 8; }
+.sub { stroke: var(--teal-400); stroke-width: 7; }
+.line { stroke: var(--slate-300); stroke-width: 5; }
+.box { fill: var(--teal-100); stroke: var(--primary); stroke-width: 2.2; } .caret { stroke: var(--primary); stroke-width: 2; animation: caret 1.1s steps(1) infinite; }
+.tick { stroke: var(--white); stroke-width: 3.4; }
+.way { stroke: var(--teal-200); stroke-opacity: 0.8; stroke-width: 2; stroke-dasharray: 2 7; }
+.link { stroke: var(--teal-400); stroke-opacity: 1; stroke-width: 2; stroke-dasharray: 2 6; }
+.gone, .found { fill: none; stroke: var(--slate-500); stroke-width: 2; } .gone { stroke-dasharray: 4 4; } .found { fill: var(--gold); fill-opacity: 0.2; stroke: var(--gold); stroke-width: 2.6; }
+.scan path { stroke: var(--primary); stroke-width: 3; stroke-linecap: round; } .token { fill: var(--gold); stroke: var(--white); stroke-width: 2; }
+.hand { fill: var(--ink-900); stroke: var(--white); stroke-width: 2.4; stroke-linejoin: round; }
+.scan, .token, .hand, .flow { opacity: 0; }
+
+/* ---------- The story ---------- */
+.float { animation: bob-soft 7s ease-in-out infinite; } .page0 { animation-delay: -2s; } .page1 { animation-delay: -4s; } .page2 { animation-delay: -5.5s; }
+.step { transform-box: fill-box; transform-origin: left center; }
+.learned, .done0, .done1, .done2 { transform-origin: center; }
+
+/* A part that appears at its moment and stays until the scene starts again. */
+@mixin appear($name, $at) {
+  .#{$name} { animation: #{$name} $loop var(--ease) infinite; }
+  @keyframes #{$name} {
+    0%, #{$at * 1%} { opacity: 0; transform: scale(0.2, 0.7); }
+    #{($at + 1.6) * 1%} { opacity: 1; transform: scale(1.06); }
+    #{($at + 2.8) * 1%}, 95% { opacity: 1; transform: none; }
+    99%, 100% { opacity: 0; transform: none; }
+  }
+}
+$moments: (made0: 4, made1: 9, made2: 14, diff0: 28, diff1: 30.7, diff2: 33.3, learned: 43, new00: 51, new01: 53.5, new02: 56, done0: 59, new10: 63, new11: 65.5, done1: 68.5, new20: 72.5, new21: 75, new22: 77.5, done2: 80.5);
+@each $name, $at in $moments { @include appear($name, $at); }
+
+.hand { animation: hand $loop var(--ease) infinite; }
+@keyframes hand {
+  0% { opacity: 0; transform: translate(330px, 410px); } 1.5% { opacity: 1; }
+  4% { transform: translate(290px, 256px); } 5% { transform: translate(290px, 256px) scale(0.86); } 6.5% { transform: translate(290px, 256px); }
+  9% { transform: translate(290px, 302px); } 10% { transform: translate(290px, 302px) scale(0.86); } 11.5% { transform: translate(290px, 302px); }
+  14% { transform: translate(290px, 348px); } 15% { transform: translate(290px, 348px) scale(0.86); } 17% { opacity: 1; transform: translate(290px, 348px); }
+  21%, 100% { opacity: 0; transform: translate(340px, 420px); }
+}
+/* One line reads both pages at the same height; each difference lights up as it passes. */
+.scan { animation: scan $loop linear infinite; }
+@keyframes scan {
+  0%, 20.5% { opacity: 0; transform: translateY(154px); } 22% { opacity: 1; transform: translateY(154px); }
+  36% { opacity: 1; transform: translateY(390px); } 37.5%, 100% { opacity: 0; transform: translateY(390px); }
+}
+/* The differences travel into what is learned. */
+.token { animation: token $loop var(--ease) infinite; }
+.t0 { --from: 254px; } .t1 { --from: 300px; } .t2 { --from: 346px; }
+@keyframes token {
+  0%, 37% { opacity: 0; transform: translate(285px, var(--from)); } 38.5% { opacity: 1; transform: translate(285px, var(--from)); }
+  43% { opacity: 1; transform: translate(394px, 237px); } 44.5%, 100% { opacity: 0; transform: translate(394px, 237px) scale(0.4); }
+}
+.flow { animation: flow $loop linear infinite; fill: var(--gold); }
+@keyframes flow { 0%, 46% { opacity: 0; } 48%, 82% { opacity: 1; } 85%, 100% { opacity: 0; } }
+.f0 { offset-path: path('M436 214C458 180 440 122 464 116'); } .f1 { offset-path: path('M444 240h96'); } .f2 { offset-path: path('M436 266c24 40 4 150 22 162'); }
+.flow circle { animation: along 1.3s ease-in infinite; } .f1 { animation-delay: -0.45s !important; } .f2 { animation-delay: -0.9s !important; }
+@keyframes along { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes bob-soft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@keyframes caret { 50% { opacity: 0; } }
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes wander { to { transform: translate(7vw, 5vw) scale(1.15); } }
+
+.paused, .paused * { animation-play-state: paused !important; }
+.still, .still * { animation: none !important; }
+/* Less motion: the scene stands still unless its button is pressed; the global rule would end the loop at once. */
+@media (prefers-reduced-motion: reduce) {
+  .scene:not(.still) :is(.step, .hand, .scan, .token, .flow) { animation-duration: $loop !important; animation-iteration-count: infinite !important; }
+}
+
+@media (max-width: 960px) {
+  .hero { grid-template-columns: minmax(0, 1fr); padding-top: 32px; }
+  .copy { max-width: none; }
+  .show { max-width: 560px; width: 100%; margin: 0 auto; }
+}

@@ -1,0 +1,18 @@
+# Exact versions: another version of the PDF library or its layout network can read a page differently, and a model then finds other places.
+pymupdf==2.2
+pymupdf_layout==2.2
+pymupdf4llm==2.2
+onnxruntime==1.32.0
+numpy==2.5.5
+scipy==1.18.1
+opencv-python-headless==5.1.0.95
+fonttools==4.69.1
+psycopg[binary]==3.3.11
+psycopg-pool==3.3.4
+fastapi==0.165.0
+starlette==1.11.2
+pydantic==2.14.4
+uvicorn==0.55.0
+python-multipart==0.0.34
+httpx==0.29.0
+cryptography==51.0.1

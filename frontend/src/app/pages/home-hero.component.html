@@ -1,0 +1,87 @@
+<section class="hero" aria-labelledby="hero-heading">
+  <div class="sky" aria-hidden="true"><i></i><i></i></div>
+
+  <div class="copy">
+    <span class="kicker">PDF editing, learned from your own work</span>
+    <h1 id="hero-heading">Finish one PDF by hand. <span class="mark">Every one after it follows.</span></h1>
+    <p class="lead">{{ product }} learns how your team edits a PDF, then applies the same changes to new PDFs with a similar layout.</p>
+    <div class="actions">
+      @if (session.user()) {
+        <a class="btn primary lg" [routerLink]="session.home()">Go to your work <app-icon name="arrow" [size]="18" /></a>
+      } @else {
+        <a class="btn primary lg" routerLink="/signup">Sign up your company <app-icon name="arrow" [size]="18" /></a>
+        <a class="btn lg" routerLink="/login">Log in</a>
+      }
+    </div>
+    <span class="local"><app-icon name="check" [size]="16" /> Only your company can open your PDFs</span>
+  </div>
+
+  <div class="show">
+    <!-- One story, told in a loop: a copy of a page is edited by hand, both are compared, the differences are learned, and new pages are edited alike. -->
+    <svg class="scene" [class.paused]="isPaused()" [class.still]="isPaused() && !hasPlayed()" viewBox="0 0 700 560" role="img"
+         aria-label="An original page is compared with its edited copy; the differences are learned and three new pages are changed the same way">
+      <defs>
+        <linearGradient id="hero-light" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="teal-200" /><stop offset="1" class="teal-400" /></linearGradient>
+        <linearGradient id="hero-strong" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="teal-400" /><stop offset="1" class="teal-600" /></linearGradient>
+        <linearGradient id="hero-grey" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="slate-200" /><stop offset="1" class="slate-500" /></linearGradient>
+        <linearGradient id="hero-scan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="teal-400" stop-opacity="0" /><stop offset="1" class="teal-400" stop-opacity=".38" /></linearGradient>
+      </defs>
+
+      <circle class="disc" cx="360" cy="278" r="236" />
+      <g class="rings"><circle cx="360" cy="278" r="262" /><circle class="moon" cx="622" cy="278" r="8" /><circle class="moon two" cx="98" cy="278" r="5" /></g>
+
+      <!-- The original, and the copy edited by hand -->
+      <g class="float">
+        @for (left of [8, 174]; track left) {
+          <g [attr.transform]="'translate(' + left + ' 150)'">
+            <rect class="shade" x="7" y="11" width="150" height="242" rx="15" /><rect class="sheet" width="150" height="242" rx="14" />
+            <rect x="12" y="12" width="126" height="44" rx="8" fill="url(#hero-light)" />
+            <circle class="sun" cx="114" cy="27" r="7" /><path class="hills" d="M12 48l28-22 22 17 17-11 26 24H20a8 8 0 0 1-8-8z" />
+            <path class="title small" d="M17 75h70" />
+            @for (y of rows; track y; let i = $index) {
+              <path class="sub small" [attr.d]="'M17 ' + y + 'h' + (50 - i * 8)" /><path class="line small" [attr.d]="'M16 ' + (y + 16) + 'h118M16 ' + (y + 27) + 'h' + (96 - i * 16)" />
+            }
+          </g>
+        }
+        @for (y of rows; track y; let i = $index) {
+          <g [class]="'step made' + i"><rect class="box" x="257" [attr.y]="y + 140" width="55" height="20" rx="5" /><path class="caret" [attr.d]="'M264 ' + (y + 145) + 'v10'" /></g>
+          <g [class]="'step diff' + i">
+            <path class="link" [attr.d]="'M150 ' + (y + 150) + 'h35'" />
+            <rect class="gone" x="91" [attr.y]="y + 140" width="55" height="20" rx="5" /><rect class="found" x="253" [attr.y]="y + 136" width="63" height="28" rx="8" />
+          </g>
+        }
+        <g class="scan"><rect x="0" y="-46" width="332" height="46" fill="url(#hero-scan)" /><path d="M0 0h332" /></g>
+        <path class="hand" d="M0 0l24 11-10 3.500-4 10z" />
+      </g>
+      @for (y of rows; track y; let i = $index) { <rect [class]="'token t' + i" x="-9" y="-7" width="18" height="14" rx="4" /> }
+
+      <!-- What was learned: a subtitle, and the box beside it -->
+      <path class="way" d="M328 237h20" /><path class="way" d="M436 214C458 180 440 122 464 116M444 240h96M436 266c24 40 4 150 22 162" />
+      <g class="flow"><circle r="4.500" class="f0" /><circle r="4.500" class="f1" /><circle r="4.500" class="f2" /></g>
+      <g class="step learned"><g transform="translate(62 0)">
+        <rect class="shade" x="290" y="204" width="92" height="82" rx="18" /><rect x="286" y="196" width="92" height="82" rx="18" class="known" />
+        <path d="M302 222h30M302 252h22" class="known-text" stroke-width="8" stroke-linecap="round" /><path d="M338 222h6M330 252h14" class="known-link" stroke-width="2.500" stroke-dasharray="3 3" />
+        <rect x="346" y="214" width="20" height="16" rx="4" class="known-box" /><rect x="346" y="244" width="20" height="16" rx="4" class="known-box" />
+      </g></g>
+
+      <!-- New pages: other content, the same work -->
+      @for (p of pages; track p.x; let n = $index) {
+        <g [class]="'float page' + n"><g [attr.transform]="'translate(' + p.x + ' ' + p.y + ')'">
+          <rect class="shade" x="7" y="10" width="146" height="170" rx="14" /><rect class="sheet" width="146" height="170" rx="13" />
+          <rect x="12" y="12" width="122" height="32" rx="7" [attr.fill]="'url(#' + p.tint + ')'" /><path class="title small" d="M17 60h54" />
+          @for (row of p.rows; track row[0]; let i = $index) {
+            <path class="sub small" [attr.d]="'M17 ' + row[0] + 'h' + row[1]" /><path class="line small" [attr.d]="'M16 ' + (row[0] + 14) + 'h112'" />
+            <g [class]="'step new' + n + i"><rect class="box" x="82" [attr.y]="row[0] - 9" width="50" height="17" rx="4.500" /></g>
+          }
+          <g [class]="'step done' + n"><circle cx="140" cy="6" r="16" class="seal" /><path class="tick" d="M133 6.500l5 5 9-10" /></g>
+        </g></g>
+      }
+    </svg>
+
+    <!-- Moving content needs a way to stop it (WCAG 2.2.2). -->
+    <button class="round" type="button" (click)="toggle()" [attr.aria-label]="isPaused() ? 'Play animation' : 'Pause animation'">
+      @if (isPaused()) { <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg> }
+      @else { <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg> }
+    </button>
+  </div>
+</section>

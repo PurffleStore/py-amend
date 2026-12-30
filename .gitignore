@@ -1,0 +1,24 @@
+# Secrets and data of this computer: never in version control
+.env
+*.env
+!.env.example
+backend/data/
+*.db
+*.pem
+
+# Installed packages, and everything that is made by building or running
+.venv/
+node_modules/
+backend/web/
+frontend/dist/
+.angular/
+__pycache__/
+.pytest_cache/
+*.log
+*.tmp
+
+# Results of tests, and PDFs of customers. Only the made-up samples belong to the source
+backend/.bench/
+results/
+*.pdf
+!backend/samples/*.pdf

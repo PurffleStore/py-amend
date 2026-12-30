@@ -1,0 +1,12 @@
+# Only what the image needs. Data and secrets must never get into it.
+*
+!backend/app
+!backend/engine
+!backend/language_model
+!backend/requirements.txt
+!frontend
+frontend/node_modules
+frontend/dist
+frontend/.angular
+**/__pycache__
+**/.env
